@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>แดชบอร์ด: เสียงจากผู้ผ่านโครงการเชฟ จ.ตาก</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Mitr:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --wok:#1E1B17;
+    --wok-2:#2A2521;
+    --paper:#FBF5E7;
+    --paper-2:#F2E9D4;
+    --turmeric:#E3A008;
+    --turmeric-dark:#B87F06;
+    --chili:#C1440E;
+    --herb:#4B7F52;
+    --ink:#2B2420;
+    --muted:#8A7F6D;
+    --line:#DCCFAF;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 15% 8%, rgba(227,160,8,0.10), transparent 40%),
+      radial-gradient(circle at 90% 85%, rgba(193,68,14,0.10), transparent 45%),
+      var(--wok);
+    font-family:'Sarabun',sans-serif;
+    color:var(--ink);
+    padding:28px 20px 60px;
+  }
+  .wrap{max-width:1200px;margin:0 auto;}
+
+  /* ===== Header — order-ticket style ===== */
+  header{
+    background:var(--paper);
+    border-radius:4px;
+    padding:28px 32px 24px;
+    position:relative;
+    box-shadow:0 18px 40px rgba(0,0,0,0.35);
+    margin-bottom:26px;
+    overflow:hidden;
+  }
+  header::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:6px;
+    background:repeating-linear-gradient(90deg,var(--turmeric) 0 14px, var(--chili) 14px 28px);
+  }
+  .eyebrow{
+    font-family:'Mitr',sans-serif;
+    font-size:12px; letter-spacing:.18em; text-transform:uppercase;
+    color:var(--chili); font-weight:600; margin-bottom:8px;
+  }
+  h1{
+    font-family:'Chonburi',serif;
+    font-size:clamp(28px,4vw,42px);
+    margin:0 0 6px;
+    color:var(--ink);
+    line-height:1.25;
+  }
+  .subhead{color:var(--muted);font-size:15px;max-width:640px;line-height:1.6;}
+  .ticket-meta{
+    margin-top:18px; padding-top:16px; border-top:1.5px dashed var(--line);
+    display:flex; flex-wrap:wrap; gap:28px;
+  }
+  .ticket-meta div{font-size:13px;color:var(--muted);}
+  .ticket-meta b{display:block;font-family:'Mitr',sans-serif;color:var(--ink);font-size:15px;margin-top:2px;}
+
+  /* ===== KPI row ===== */
+  .kpis{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:14px;
+    margin-bottom:26px;
+  }
+  .kpi{
+    background:var(--paper); border-radius:4px; padding:18px 18px 16px;
+    border-left:4px solid var(--turmeric);
+    box-shadow:0 10px 24px rgba(0,0,0,0.25);
+  }
+  .kpi .num{font-family:'Mitr',sans-serif;font-weight:700;font-size:32px;color:var(--ink);}
+  .kpi .lbl{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.4;}
+
+  /* ===== Section ===== */
+  .section-title{
+    font-family:'Mitr',sans-serif; color:var(--paper); font-size:13px;
+    letter-spacing:.14em; text-transform:uppercase; font-weight:600;
+    margin:34px 2px 12px; display:flex; align-items:center; gap:10px;
+  }
+  .section-title::after{content:"";flex:1;height:1px;background:rgba(251,245,231,0.18);}
+
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px;}
+  @media(max-width:880px){
+    .kpis{grid-template-columns:1fr 1fr;}
+    .grid2,.grid3{grid-template-columns:1fr;}
+  }
+
+  .card{
+    background:var(--paper); border-radius:4px; padding:20px 20px 14px;
+    box-shadow:0 10px 24px rgba(0,0,0,0.25);
+  }
+  .card h3{
+    font-family:'Mitr',sans-serif; font-size:15px; margin:0 0 2px; color:var(--ink);
+    font-weight:600;
+  }
+  .card .note{font-size:12px; color:var(--muted); margin-bottom:12px;}
+  .chart-box{position:relative; width:100%;}
+
+  /* ===== Insight ticket (signature element) ===== */
+  .insight{
+    background:var(--paper);
+    border-radius:4px;
+    padding:26px 30px;
+    position:relative;
+    box-shadow:0 14px 30px rgba(0,0,0,0.3);
+    margin:34px 0 8px;
+    border:1.5px dashed var(--chili);
+  }
+  .insight::before, .insight::after{
+    content:""; position:absolute; width:20px; height:20px; background:var(--wok);
+    border-radius:50%; top:50%; transform:translateY(-50%);
+  }
+  .insight::before{left:-10px;} .insight::after{right:-10px;}
+  .insight .tag{
+    font-family:'Mitr',sans-serif; font-size:11px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--chili); font-weight:700; margin-bottom:8px;
+  }
+  .insight h2{
+    font-family:'Chonburi',serif; font-size:22px; margin:0 0 10px; color:var(--ink); line-height:1.4;
+  }
+  .insight p{font-size:14.5px; color:var(--ink); line-height:1.75; margin:0 0 8px; max-width:820px;}
+  .insight .stat-row{display:flex; gap:26px; margin-top:14px; flex-wrap:wrap;}
+  .insight .stat{font-family:'Mitr',sans-serif;}
+  .insight .stat .n{font-size:26px; font-weight:700; color:var(--chili);}
+  .insight .stat .n.good{color:var(--herb);}
+  .insight .stat .t{font-size:12px; color:var(--muted); max-width:150px;}
+
+  footer{text-align:center; color:rgba(251,245,231,0.35); font-size:12px; margin-top:40px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Success Case Survey · จังหวัดตาก</div>
+    <h1>เสียงจากผู้ผ่านโครงการฝึกอบรมเชฟชุมชน</h1>
+    <div class="subhead">สรุปผลแบบสอบถามผู้เข้าร่วมโครงการ 20 คน ครอบคลุมความคาดหวัง ความกังวล จุดเปลี่ยนทางความคิด และเป้าหมายหลังจบหลักสูตร เพื่อประเมินผลลัพธ์เชิงคุณภาพของการฝึกอบรม</div>
+    <div class="ticket-meta">
+      <div>ผู้ตอบแบบสอบถาม <b>20 คน</b></div>
+      <div>พื้นที่ <b>จังหวัดตาก</b></div>
+      <div>คำถามทั้งหมด <b>10 ข้อ</b></div>
+      <div>สถานะข้อมูล <b>ดิบ / ยังไม่ตัดข้อมูลผิดปกติ</b></div>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi"><div class="num">50%</div><div class="lbl">ไม่มีประสบการณ์ทำอาหารไทยมาก่อน (10/20)</div></div>
+    <div class="kpi"><div class="num">50%</div><div class="lbl">อยากเปิดธุรกิจของตัวเองหลังจบ (10/20)</div></div>
+    <div class="kpi" style="border-left-color:var(--chili)"><div class="num">65%</div><div class="lbl">รับความรู้ใหม่ แต่ยังไม่เปลี่ยนความเชื่อ/วิธีทำงานเดิม (13/20)</div></div>
+    <div class="kpi" style="border-left-color:var(--herb)"><div class="num">95%</div><div class="lbl">พร้อมเข้าร่วมกิจกรรมปัจฉิมนิเทศ (19/20)</div></div>
+  </div>
+
+  <div class="section-title">ผู้เข้าร่วม ณ วันนี้</div>
+  <div class="grid3">
+    <div class="card">
+      <h3>สถานะปัจจุบัน</h3>
+      <div class="note">นักศึกษา vs ผู้ว่างงาน/บุคคลทั่วไป</div>
+      <div class="chart-box" style="height:210px"><canvas id="cStatus"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>ประสบการณ์ทำอาหารไทย</h3>
+      <div class="note">แบ่งครึ่งพอดีระหว่างมือใหม่กับมีพื้นฐาน</div>
+      <div class="chart-box" style="height:210px"><canvas id="cExp"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>ความต้องการหลังสำเร็จการศึกษา</h3>
+      <div class="note">ธุรกิจของตัวเองมาแรงที่สุด</div>
+      <div class="chart-box" style="height:210px"><canvas id="cGoal"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section-title">ทักษะที่มีติดตัวก่อนเข้าโครงการ</div>
+  <div class="card">
+    <h3>ทักษะความชำนาญพิเศษ (เลือกได้มากกว่า 1 ข้อ)</h3>
+    <div class="note">จำนวนครั้งที่ถูกเลือก จาก 20 คน — เกือบครึ่งไม่มีความชำนาญพิเศษมาก่อนเลย</div>
+    <div class="chart-box" style="height:230px"><canvas id="cSkills"></canvas></div>
+  </div>
+
+  <div class="section-title">ก่อนเข้าร่วมโครงการ: ทัศนคติและความกังวล</div>
+  <div class="grid2">
+    <div class="card">
+      <h3>มองอาชีพเชฟอย่างไรก่อนเริ่ม</h3>
+      <div class="note">ส่วนใหญ่ยังมองเป็น "อาชีพเลี้ยงชีพทั่วไป"</div>
+      <div class="chart-box" style="height:230px"><canvas id="cAttitude"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>ความกังวลที่สุดก่อนฝึกอบรม</h3>
+      <div class="note">กังวลเรื่องพื้นฐาน/อุปกรณ์ และการแข่งขันในตลาดสากล</div>
+      <div class="chart-box" style="height:230px"><canvas id="cWorry"></canvas></div>
+    </div>
+  </div>
+
+  <div class="insight">
+    <div class="tag">จุดที่ควรจับตา</div>
+    <h2>ความรู้ไปถึง แต่ "จุดเปลี่ยนทางความคิด" ยังไปไม่ถึงคนส่วนใหญ่</h2>
+    <p>เมื่อถามว่าเนื้อหาใดในโครงการทำให้รู้สึกเหมือนเป็นจุดเปลี่ยนหรือปลดล็อกความคิดเดิม ผู้ตอบส่วนใหญ่ถึง 13 จาก 20 คน ยังอยู่ในระดับ "ได้ความรู้ใหม่ที่น่าสนใจ แต่ยังไม่เปลี่ยนความเชื่อหรือวิธีทำงานเดิม" มีเพียง 1 คนเท่านั้นที่รายงานว่าเกิดการเปลี่ยนความเชื่อแบบสิ้นเชิง (Mindset Shift) หากเป้าหมายของโครงการคือการสร้างผู้ประกอบการรุ่นใหม่ที่คิดต่าง อาจต้องเสริมกิจกรรมที่กระตุ้นการลงมือทำจริงให้มากขึ้น</p>
+    <div class="stat-row">
+      <div class="stat"><div class="n">13</div><div class="t">ได้ความรู้ใหม่ แต่ยังไม่เปลี่ยนความเชื่อเดิม</div></div>
+      <div class="stat"><div class="n">4</div><div class="t">เริ่มปรับเปลี่ยนวิธีทำงาน / กล้าทดลอง</div></div>
+      <div class="stat"><div class="n">2</div><div class="t">เห็นข้อบกพร่องเดิม ยอมรับแนวทางใหม่</div></div>
+      <div class="stat"><div class="n good">1</div><div class="t">เปลี่ยนความเชื่อแบบสิ้นเชิง (Mindset Shift)</div></div>
+    </div>
+  </div>
+
+  <div class="section-title">ผลลัพธ์หลังการฝึกฝน</div>
+  <div class="grid2">
+    <div class="card">
+      <h3>โอกาสใหม่ๆ ที่มองเห็นหลังเรียนรู้</h3>
+      <div class="note">ส่วนใหญ่เน้นยกระดับงานเดิมให้เป็นระบบมากกว่าคิดสิ่งใหม่ทั้งหมด</div>
+      <div class="chart-box" style="height:230px"><canvas id="cOpportunity"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>ทักษะ/ความภูมิใจที่ทำให้รู้สึกเป็น "เวอร์ชันใหม่"</h3>
+      <div class="note">มาตรฐานสากล และการเป็น "ทูตวัฒนธรรม" คือสองอันดับแรก</div>
+      <div class="chart-box" style="height:230px"><canvas id="cPride"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section-title">ความพร้อมหลังจบหลักสูตร</div>
+  <div class="card">
+    <h3>ความพร้อมเข้าร่วมกิจกรรมปัจฉิมนิเทศ</h3>
+    <div class="note">แทบทุกคนยินดีเข้าร่วม มีเพียง 1 คนที่ติดขัด</div>
+    <div class="chart-box" style="height:200px;max-width:520px;margin:0 auto"><canvas id="cReady"></canvas></div>
+  </div>
+
+  <footer>สรุปจากไฟล์แบบสอบถาม Success Case · จ.ตาก · ผู้ตอบ 20 ราย</footer>
+</div>
+
+<script>
+const paper = '#FBF5E7';
+const ink = '#2B2420';
+const muted = '#8A7F6D';
+const palette = ['#E3A008','#C1440E','#4B7F52','#8A7F6D','#B87F06','#7A5C3E','#3E6E58'];
+
+Chart.defaults.font.family = "'Sarabun', sans-serif";
+Chart.defaults.color = ink;
+
+function baseBarOpts(horizontal=true){
+  return {
+    indexAxis: horizontal ? 'y' : 'x',
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false},
+      tooltip:{ backgroundColor: ink, titleFont:{family:"'Mitr',sans-serif"}, bodyFont:{size:12}, padding:10 } },
+    scales:{
+      x:{ beginAtZero:true, ticks:{precision:0, color: muted}, grid:{color:'rgba(43,36,32,0.08)'} },
+      y:{ ticks:{ color: ink, font:{size:11.5} }, grid:{display:false} }
+    }
+  };
+}
+
+new Chart(document.getElementById('cStatus'), {
+  type:'doughnut',
+  data:{ labels:['นักศึกษา','ผู้ว่างงาน/สนใจอาชีพเชฟ'],
+    datasets:[{ data:[13,7], backgroundColor:['#E3A008','#C1440E'], borderColor: paper, borderWidth:3 }]},
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ boxWidth:12, font:{size:11.5} } } } }
+});
+
+new Chart(document.getElementById('cExp'), {
+  type:'doughnut',
+  data:{ labels:['ไม่มีประสบการณ์','มีประสบการณ์ 1-3 ปี'],
+    datasets:[{ data:[10,10], backgroundColor:['#4B7F52','#E3A008'], borderColor: paper, borderWidth:3 }]},
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ boxWidth:12, font:{size:11.5} } } } }
+});
+
+new Chart(document.getElementById('cGoal'), {
+  type:'bar',
+  data:{ labels:['ทำธุรกิจเอง','โรงแรม/ร้านอาหาร','ทำงานต่างประเทศ','งานราชการ/รพ.'],
+    datasets:[{ data:[10,5,4,1], backgroundColor:palette, borderRadius:4 }]},
+  options: baseBarOpts()
+});
+
+new Chart(document.getElementById('cSkills'), {
+  type:'bar',
+  data:{ labels:['ไม่มีความชำนาญพิเศษ','อาหารไทยพื้นบ้าน','ขนมไทย','แกะสลัก/จัดจาน','อาหารนานาชาติ','อาหารไทยร่วมสมัย','อาหารชาววัง/ประณีตศิลป์'],
+    datasets:[{ data:[8,7,6,5,3,2,1], backgroundColor:palette, borderRadius:4 }]},
+  options: baseBarOpts()
+});
+
+new Chart(document.getElementById('cAttitude'), {
+  type:'bar',
+  data:{ labels:['อาชีพเลี้ยงชีพทั่วไป ทำตามสูตรมาตรฐาน','เริ่มเห็นความสำคัญของเทคนิคใหม่ๆ','มุ่งมั่นขับเคลื่อน Soft Power ไทย','รักและหวงแหนภูมิปัญญาท้องถิ่น'],
+    datasets:[{ data:[7,6,5,2], backgroundColor:palette, borderRadius:4 }]},
+  options: baseBarOpts()
+});
+
+new Chart(document.getElementById('cWorry'), {
+  type:'bar',
+  data:{ labels:['พื้นฐาน/อุปกรณ์ไม่ทันสมัย ปรับตัวไม่ทัน','สูตรดั้งเดิมแข่งขันตลาดสากลไม่ได้','ตามเทคโนโลยี/นวัตกรรมไม่ทัน','กลัวขาดทุนสนับสนุนหลังจบ'],
+    datasets:[{ data:[8,7,3,2], backgroundColor:['#C1440E','#C1440E','#B87F06','#B87F06'], borderRadius:4 }]},
+  options: baseBarOpts()
+});
+
+new Chart(document.getElementById('cOpportunity'), {
+  type:'bar',
+  data:{ labels:['จัดการหลังครัวให้เป็นระบบ/Food Plating','ต่อยอดวัตถุดิบท้องถิ่นเป็นเมนู Signature','พัฒนาสินค้าพร้อมปรุงขายออนไลน์','ขยับเป็นผู้ประกอบการเต็มตัว (Catering/สอน)'],
+    datasets:[{ data:[9,7,2,2], backgroundColor:palette, borderRadius:4 }]},
+  options: baseBarOpts()
+});
+
+new Chart(document.getElementById('cPride'), {
+  type:'bar',
+  data:{ labels:['มาตรฐานสากล ความสะอาด และรสชาติดั้งเดิม','เป็น "ทูตวัฒนธรรม" เล่าเรื่องผ่านอาหาร','เป็นผู้นำการเปลี่ยนแปลงในชุมชน','คิดครบวงจร ต้นทุน–ธุรกิจ–ความคิดสร้างสรรค์'],
+    datasets:[{ data:[8,7,3,2], backgroundColor:palette, borderRadius:4 }]},
+  options: baseBarOpts()
+});
+
+new Chart(document.getElementById('cReady'), {
+  type:'doughnut',
+  data:{ labels:['รับใบประกาศนียบัตรอย่างเดียว','เข้าร่วมทั้ง 2 กิจกรรม','ไม่สามารถเข้าร่วมได้'],
+    datasets:[{ data:[11,8,1], backgroundColor:['#E3A008','#4B7F52','#C1440E'], borderColor: paper, borderWidth:3 }]},
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ boxWidth:12, font:{size:11.5} } } } }
+});
+</script>
+</body>
+</html>
